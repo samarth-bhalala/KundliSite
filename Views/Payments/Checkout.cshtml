@@ -1,0 +1,57 @@
+@model CheckoutViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Secure Checkout";
+    var checkoutOptions = new
+    {
+        key = Model.KeyId,
+        amount = Model.AmountInPaise,
+        currency = "INR",
+        name = "KundliSite",
+        description = Model.PackageName,
+        order_id = Model.RazorpayOrderId,
+        prefill = new { name = Model.CustomerName, email = Model.Email, contact = Model.Phone }
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <h1 class="h3">Secure checkout</h1>
+        <p>Package: <strong>@Model.PackageName</strong></p>
+        <p>Amount: <strong>@($"?{Model.AmountInPaise / 100m:N2}")</strong></p>
+        <div id="paymentError" class="alert alert-danger d-none" role="alert"></div>
+        <button id="payButton" type="button" class="btn btn-primary">Pay securely</button>
+        <a asp-controller="Home" asp-action="MyOrders" class="btn btn-outline-secondary">Cancel</a>
+
+        <form id="verificationForm" asp-controller="Payments" asp-action="VerifyPayment" method="post" class="d-none">
+            <input type="hidden" name="orderId" value="@Model.OrderId" />
+            <input type="hidden" name="razorpay_order_id" />
+            <input type="hidden" name="razorpay_payment_id" />
+            <input type="hidden" name="razorpay_signature" />
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        const options = @Html.Raw(JsonSerializer.Serialize(checkoutOptions));
+        options.handler = function (response) {
+            const form = document.getElementById("verificationForm");
+            form.elements["razorpay_order_id"].value = response.razorpay_order_id;
+            form.elements["razorpay_payment_id"].value = response.razorpay_payment_id;
+            form.elements["razorpay_signature"].value = response.razorpay_signature;
+            form.submit();
+        };
+
+        const checkout = new Razorpay(options);
+        checkout.on("payment.failed", function () {
+            const error = document.getElementById("paymentError");
+            error.textContent = "Payment was not completed. You can try again from My Orders.";
+            error.classList.remove("d-none");
+        });
+        document.getElementById("payButton").addEventListener("click", function () {
+            checkout.open();
+        });
+    </script>
+}

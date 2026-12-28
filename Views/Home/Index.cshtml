@@ -1,0 +1,103 @@
+﻿@model KundliOrderFormViewModel
+@{
+    ViewData["Title"] = "Kundli Consultation";
+    var packages = (IEnumerable<Package>)ViewBag.Packages;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <h1 class="mb-3">Order Your Kundli</h1>
+        <p class="text-muted">Enter the birth details and choose a report package. You will be asked to log in or register before your order is saved.</p>
+
+        @if (!packages.Any())
+        {
+            <div class="alert alert-info">No packages are currently available.</div>
+        }
+        else
+        {
+            <form asp-action="CreateOrder" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <fieldset class="mb-4">
+                    <legend class="h5">Choose a package</legend>
+                    <span asp-validation-for="PackageId" class="text-danger"></span>
+                    <div class="row g-3">
+                        @foreach (var package in packages)
+                        {
+                            <div class="col-md-4">
+                                <label class="card h-100 p-3">
+                                    <span class="form-check">
+                                        <input class="form-check-input" type="radio" name="PackageId" value="@package.Id"
+                                               checked="@(Model.PackageId == package.Id || (Model.PackageId == 0 && package == packages.First()))" />
+                                        <span class="form-check-label fw-semibold">@package.Name</span>
+                                    </span>
+                                    <span class="mt-2">@package.Description</span>
+                                    <span class="mt-2 fw-bold">@package.Price.ToString("C")</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+
+                <h2 class="h5 mt-4">Birth details</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DateOfBirth" class="form-label">Date of birth</label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TimeOfBirth" class="form-label">Time of birth</label>
+                        <input asp-for="TimeOfBirth" type="time" class="form-control" />
+                        <span asp-validation-for="TimeOfBirth" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                        <span asp-validation-for="City" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="State" class="form-label"></label>
+                        <input asp-for="State" class="form-control" autocomplete="address-level1" />
+                        <span asp-validation-for="State" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Country" class="form-label"></label>
+                        <input asp-for="Country" class="form-control" autocomplete="country-name" />
+                        <span asp-validation-for="Country" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-4">Continue</button>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
