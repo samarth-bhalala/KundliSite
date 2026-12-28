@@ -1,24 +1,57 @@
 @{
     ViewData["Title"] = "Other Services";
+    var services = new[]
+    {
+        ("01", "Government exam forms", "Online form filling for exam applications."),
+        ("02", "Government scheme applications", "Assistance completing eligible scheme applications."),
+        ("03", "Computerized birth Kundli", "Prepare a birth chart from the details you provide."),
+        ("04", "Color Xerox and CMYK printing", "Color copies and print services for your documents."),
+        ("05", "Aadhaar, PAN and Ayushman card prints", "Print support for your card documents."),
+        ("06", "Online income certificate", "Assistance with online income certificate applications."),
+        ("07", "Marriage registration", "Form-filling assistance for marriage registration."),
+        ("08", "MKBU admission and exam forms", "Help with MKBU admission and examination forms."),
+        ("09", "Udyam registration", "Assistance with the Udyam registration process."),
+        ("10", "Kunvarbai Mameru application", "Form-filling assistance for the scheme application."),
+        ("11", "Police clearance for employment", "Assistance with police clearance application forms."),
+        ("12", "Driving licence applications", "Help preparing online driving licence applications."),
+        ("13", "Disability certificate", "Form-filling assistance for certificate applications."),
+        ("14", "Divyang bus pass", "Assistance completing bus-pass applications."),
+        ("15", "Divyang railway forms", "Help with railway concession application forms."),
+        ("16", "Disability pension application", "Assistance with pension application forms."),
+        ("17", "7/12 and 8-A land records", "Help obtaining copies of available land records."),
+        ("18", "Property card printing", "Print support for property card documents."),
+        ("19", "Passport application forms", "Assistance preparing passport application forms."),
+        ("20", "Passport-size photo printing", "Passport-size photo printing service."),
+        ("21", "Paper lamination", "Lamination for your documents and prints."),
+        ("22", "Document printing and copies", "Everyday document printing and copy services.")
+    };
 }
 
-<section class="page-heading">
-    <p class="eyebrow">KundliSite</p>
-    <h1>Other services</h1>
-    <p class="lead">Have a question about a report or need help choosing a package?</p>
+<section class="page-heading page-heading-wide">
+    <p class="eyebrow">Bhalala Traders</p>
+    <h1>All services, one helpful place</h1>
+    <p class="lead">Reliable help with online forms, certificates, printing and more.</p>
+    <p class="service-disclaimer">We provide application and document assistance. Final approvals are made by the relevant government department or institution.</p>
 </section>
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <div class="card h-100"><div class="card-body">
-            <h2 class="h5">Personalized report questions</h2>
-            <p class="mb-0">Contact us with your requirements. We will confirm available report options and pricing before you place an order.</p>
-        </div></div>
+<div class="services-grid">
+    @foreach (var service in services)
+    {
+        <article class="service-card">
+            <span class="service-icon" aria-hidden="true">@service.Item1</span>
+            <div>
+                <h2>@service.Item2</h2>
+                <p>@service.Item3</p>
+            </div>
+            <span class="service-arrow" aria-hidden="true">?</span>
+        </article>
+    }
+</div>
+
+<div class="service-contact-cta">
+    <div>
+        <h2>Need help with a service?</h2>
+        <p>Contact us and we will guide you through the next steps.</p>
     </div>
-    <div class="col-md-6">
-        <div class="card h-100"><div class="card-body">
-            <h2 class="h5">Order support</h2>
-            <p class="mb-0">For help with an existing order or report download, include your order number in the <a asp-action="ContactUs">contact form</a>.</p>
-        </div></div>
-    </div>
+    <a asp-action="ContactUs" class="btn btn-light">Contact Bhalala Traders</a>
 </div>

@@ -1,13 +1,16 @@
 ﻿@model KundliOrderFormViewModel
 @{
-    ViewData["Title"] = "Kundli Consultation";
+    ViewData["Title"] = "Kundli Consultation | Bhalala Traders";
     var packages = (IEnumerable<Package>)ViewBag.Packages;
 }
 
 <div class="row justify-content-center">
-    <div class="col-lg-10">
-        <h1 class="mb-3">Order Your Kundli</h1>
-        <p class="text-muted">Enter the birth details and choose a report package. You will be asked to log in or register before your order is saved.</p>
+    <div class="col-lg-10 order-panel">
+        <section class="page-heading">
+            <p class="eyebrow">Bhalala Traders</p>
+            <h1 class="mb-3">Order Your Kundli</h1>
+            <p class="lead mb-0">Enter the birth details and choose a report package. You will be asked to log in or register before your order is saved.</p>
+        </section>
 
         @if (!packages.Any())
         {
@@ -15,7 +18,7 @@
         }
         else
         {
-            <form asp-action="CreateOrder" method="post">
+            <form asp-action="CreateOrder" method="post" class="order-form">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                 <fieldset class="mb-4">
@@ -25,14 +28,14 @@
                         @foreach (var package in packages)
                         {
                             <div class="col-md-4">
-                                <label class="card h-100 p-3">
+                                <label class="card h-100 p-3 package-card">
                                     <span class="form-check">
                                         <input class="form-check-input" type="radio" name="PackageId" value="@package.Id"
                                                checked="@(Model.PackageId == package.Id || (Model.PackageId == 0 && package == packages.First()))" />
                                         <span class="form-check-label fw-semibold">@package.Name</span>
                                     </span>
                                     <span class="mt-2">@package.Description</span>
-                                    <span class="mt-2 fw-bold">@package.Price.ToString("C")</span>
+                                    <span class="mt-2 fw-bold">@($"₹{package.Price:N2}")</span>
                                 </label>
                             </div>
                         }
