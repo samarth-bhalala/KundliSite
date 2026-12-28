@@ -79,10 +79,16 @@ public class PaymentsController : Controller
                 Phone = order.Phone
             });
         }
+        catch (InvalidOperationException exception) when (exception.Message.StartsWith("Configure Razorpay:", StringComparison.Ordinal))
+        {
+            _logger.LogWarning(exception, "Razorpay is not configured for order {OrderId}.", order.Id);
+            TempData["PaymentError"] = "Online payments are not configured. Set Razorpay:KeyId and Razorpay:KeySecret in User Secrets, then restart the app.";
+            return RedirectToAction("MyOrders", "Home");
+        }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
         {
             _logger.LogError(exception, "Unable to start Razorpay checkout for order {OrderId}.", order.Id);
-            TempData["PaymentError"] = "Payment could not be started. Please try again later.";
+            TempData["PaymentError"] = "Payment could not be started. Please check the Razorpay configuration and try again.";
             return RedirectToAction("MyOrders", "Home");
         }
     }

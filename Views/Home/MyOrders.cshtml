@@ -49,6 +49,10 @@ else
                                     <button type="submit" class="btn btn-primary btn-sm">Pay now</button>
                                 </form>
                             }
+                            @if (!string.IsNullOrWhiteSpace(order.PdfFileName))
+                            {
+                                <a asp-area="" asp-controller="OrderFiles" asp-action="DownloadPdf" asp-route-id="@order.Id" class="btn btn-outline-primary btn-sm">Download PDF</a>
+                            }
                         </td>
                     </tr>
                 }

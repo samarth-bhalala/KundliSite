@@ -1,6 +1,20 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="page-heading">
+    <p class="eyebrow">KundliSite</p>
+    <h1>Privacy policy</h1>
+    <p class="lead">How information submitted through this site is used.</p>
+</section>
+
+<div class="content-panel">
+    <h2 class="h5">Information we collect</h2>
+    <p>When you place an order, we store the account identifier, contact information, birth details, selected package, order status, and report filename needed to manage and fulfill that order.</p>
+    <h2 class="h5">Payments</h2>
+    <p>Payments are processed through Razorpay Checkout. The site stores Razorpay order and payment identifiers for reconciliation; payment card details are handled by the payment provider.</p>
+    <h2 class="h5">Use and retention</h2>
+    <p>Order information is used to process the requested report, provide order support, and meet applicable record-keeping obligations. Contact-form messages are sent to the site administrator.</p>
+    <h2 class="h5">Your requests</h2>
+    <p class="mb-0">For a privacy question or data request, use the <a asp-action="ContactUs">contact form</a>. Never include your password or full payment card details.</p>
+</div>

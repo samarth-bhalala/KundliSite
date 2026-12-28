@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using KundliSite.Data;
 using Microsoft.EntityFrameworkCore;
+using KundliSite.Services;
 
 namespace KundliSite.Services;
 
@@ -12,12 +13,21 @@ public class RazorpayService
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ApplicationDbContext _dbContext;
+    private readonly NotificationService _notificationService;
+    private readonly ILogger<RazorpayService> _logger;
 
-    public RazorpayService(HttpClient httpClient, IConfiguration configuration, ApplicationDbContext dbContext)
+    public RazorpayService(
+        HttpClient httpClient,
+        IConfiguration configuration,
+        ApplicationDbContext dbContext,
+        NotificationService notificationService,
+        ILogger<RazorpayService> logger)
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _dbContext = dbContext;
+        _notificationService = notificationService;
+        _logger = logger;
     }
 
     public string KeyId => RequiredSetting("Razorpay:KeyId");
@@ -86,7 +96,21 @@ public class RazorpayService
                 .SetProperty(order => order.RazorpayPaymentId, razorpayPaymentId)
                 .SetProperty(order => order.PaidAt, paidAt));
 
-        return updatedCount == 1;
+        if (updatedCount != 1)
+        {
+            return false;
+        }
+
+        try
+        {
+            await _notificationService.NotifyOrderPaidAsync(localOrder.Id);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Notifications failed after order {OrderId} was marked Paid.", localOrder.Id);
+        }
+
+        return true;
     }
 
     public static long ConvertToPaise(decimal amount)

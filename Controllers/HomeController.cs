@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using KundliSite.Data;
 using KundliSite.Models;
+using KundliSite.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,11 +16,13 @@ public class HomeController : Controller
     private const string PendingKundliFormKey = "PendingKundliForm";
     private readonly ILogger<HomeController> _logger;
     private readonly ApplicationDbContext _dbContext;
+    private readonly NotificationService _notificationService;
 
-    public HomeController(ILogger<HomeController> logger, ApplicationDbContext dbContext)
+    public HomeController(ILogger<HomeController> logger, ApplicationDbContext dbContext, NotificationService notificationService)
     {
         _logger = logger;
         _dbContext = dbContext;
+        _notificationService = notificationService;
     }
 
     public async Task<IActionResult> Index()
@@ -83,6 +86,36 @@ public class HomeController : Controller
     public IActionResult Privacy()
     {
         return View();
+    }
+
+    public IActionResult OtherServices() => View();
+
+    public IActionResult AboutUs() => View();
+
+    public IActionResult Terms() => View();
+
+    public IActionResult RefundPolicy() => View();
+
+    [HttpGet]
+    public IActionResult ContactUs() => View(new ContactFormViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ContactUs(ContactFormViewModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(form);
+        }
+
+        if (!await _notificationService.SendContactEmailAsync(form))
+        {
+            ModelState.AddModelError(string.Empty, "Your message could not be sent. Please try again later.");
+            return View(form);
+        }
+
+        TempData["ContactSuccess"] = "Your message was sent to the site administrator.";
+        return RedirectToAction(nameof(ContactUs));
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

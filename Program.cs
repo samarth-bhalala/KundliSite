@@ -17,6 +17,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient<RazorpayService>();
+builder.Services.AddScoped<NotificationService>();
 
 var app = builder.Build();
 
@@ -98,6 +99,10 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllers();
+
+app.MapControllerRoute(
+    name: "admin",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

@@ -12,6 +12,7 @@ public class Package
     [Required, StringLength(2000)]
     public string Description { get; set; } = string.Empty;
 
+    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
     public decimal Price { get; set; }
 
     public bool IsActive { get; set; } = true;
