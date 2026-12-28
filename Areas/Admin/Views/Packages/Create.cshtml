@@ -1,0 +1,44 @@
+@model Package
+@{
+    ViewData["Title"] = "Add Package";
+}
+
+<div class="admin-page-heading">
+    <div>
+        <p class="eyebrow mb-1">Bhalala Traders · Packages</p>
+        <h1>Add package</h1>
+        <p>Create a new customer-facing report package.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-primary">? Back to packages</a>
+</div>
+<form asp-action="Create" method="post" class="admin-panel" style="max-width: 52rem;">
+    <div class="admin-panel-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" placeholder="e.g. Detailed Kundli" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe what is included in this package"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text">?</span>
+                <input asp-for="Price" type="number" min="0.01" step="0.01" class="form-control" />
+            </div>
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-4">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Show this package to customers</label>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save package</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </div>
+</form>
