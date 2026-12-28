@@ -3,57 +3,34 @@
     ViewData["Title"] = "Manage Orders";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Orders</h1>
-    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Dashboard</a>
+<div class="admin-page-heading">
+    <div><p class="eyebrow mb-1">Bhalala Traders · Admin</p><h1>Orders</h1><p>Track payments and deliver completed Kundli reports.</p></div>
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">? Dashboard</a>
 </div>
 
-<form method="get" class="card card-body mb-4">
+<form method="get" class="admin-filter mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3"><strong>Find an order</strong><span class="text-muted small">Use any customer or order detail</span></div>
     <div class="row g-3 align-items-end">
-        <div class="col-lg-4">
-            <label for="search" class="form-label">Search</label>
-            <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Name, email, phone, package or order ID" />
-        </div>
-        <div class="col-sm-6 col-lg-2">
-            <label for="status" class="form-label">Status</label>
-            <select id="status" name="status" class="form-select">
-                <option value="">All</option>
-                @foreach (var value in new[] { "Pending", "Paid", "Completed" })
-                {
-                    <option value="@value" selected="@(Model.Status == value)">@value</option>
-                }
-            </select>
-        </div>
-        <div class="col-sm-6 col-lg-2">
-            <label for="fromDate" class="form-label">From</label>
-            <input id="fromDate" name="fromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
-        </div>
-        <div class="col-sm-6 col-lg-2">
-            <label for="toDate" class="form-label">To</label>
-            <input id="toDate" name="toDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
-        </div>
-        <div class="col-sm-6 col-lg-2 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Filter</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
-        </div>
+        <div class="col-lg-4"><label for="search" class="form-label">Search</label><input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Name, email, phone or order ID" /></div>
+        <div class="col-sm-6 col-lg-2"><label for="status" class="form-label">Status</label><select id="status" name="status" class="form-select"><option value="">All statuses</option>@foreach (var value in new[] { "Pending", "Paid", "Completed" }) { <option value="@value" selected="@(Model.Status == value)">@value</option> }</select></div>
+        <div class="col-sm-6 col-lg-2"><label for="fromDate" class="form-label">From</label><input id="fromDate" name="fromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-sm-6 col-lg-2"><label for="toDate" class="form-label">To</label><input id="toDate" name="toDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-sm-6 col-lg-2 d-flex gap-2"><button type="submit" class="btn btn-primary flex-fill">Filter</button><a asp-action="Index" class="btn btn-outline-secondary">Clear</a></div>
     </div>
 </form>
 
 <div class="table-responsive">
-    <table class="table table-striped align-middle">
+    <table class="table align-middle">
         <thead><tr><th>Order</th><th>Customer</th><th>Package</th><th>Amount</th><th>Status</th><th>Created</th><th></th></tr></thead>
         <tbody>
+            @if (!Model.Orders.Any())
+            {
+                <tr><td colspan="7"><div class="admin-empty"><strong>No orders found</strong><br /><span>Try changing the filters or search term.</span></div></td></tr>
+            }
             @foreach (var order in Model.Orders)
             {
-                <tr>
-                    <td>#@order.Id</td>
-                    <td>@order.Name<br /><small class="text-muted">@order.Email</small></td>
-                    <td>@order.PackageName</td>
-                    <td>@($"?{order.Amount:N2}")</td>
-                    <td>@order.Status</td>
-                    <td>@order.CreatedAt.ToLocalTime().ToString("g")</td>
-                    <td><a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">Details</a></td>
-                </tr>
+                var statusClass = order.Status.ToLowerInvariant() switch { "paid" => "admin-status-paid", "completed" => "admin-status-completed", _ => "admin-status-pending" };
+                <tr><td><strong>#@order.Id</strong><br /><small class="text-muted">@order.RazorpayPaymentId</small></td><td><strong>@order.Name</strong><br /><small class="text-muted">@order.Email</small></td><td>@order.PackageName</td><td><strong>@($"?{order.Amount:N2}")</strong></td><td><span class="admin-status @statusClass">@order.Status</span></td><td>@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")<br /><small class="text-muted">@order.CreatedAt.ToLocalTime().ToString("HH:mm")</small></td><td><a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">Details</a></td></tr>
             }
         </tbody>
     </table>
@@ -61,15 +38,5 @@
 
 @if (Model.TotalPages > 1)
 {
-    <nav aria-label="Order pages">
-        <ul class="pagination">
-            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-page="@(Model.Page - 1)">Previous</a>
-            </li>
-            <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
-            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-page="@(Model.Page + 1)">Next</a>
-            </li>
-        </ul>
-    </nav>
+    <nav class="mt-4" aria-label="Order pages"><ul class="pagination justify-content-end"><li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-page="@(Model.Page - 1)">Previous</a></li><li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li><li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")" asp-route-page="@(Model.Page + 1)">Next</a></li></ul></nav>
 }

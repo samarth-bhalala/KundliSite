@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Bhalala Traders Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/KundliSite.styles.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <span class="brand-mark">BT</span>
+                <span><strong>Bhalala</strong><small>TRADERS ADMIN</small></span>
+            </a>
+            <div class="admin-sidebar-label">Workspace</div>
+            <nav class="admin-nav" aria-label="Admin navigation">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <span class="admin-nav-icon">?</span><span>Dashboard</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Orders" ? "active" : "")">
+                    <span class="admin-nav-icon">?</span><span>Orders</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Packages" asp-action="Index" class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Packages" ? "active" : "")">
+                    <span class="admin-nav-icon">?</span><span>Packages</span>
+                </a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="admin-nav-link"><span class="admin-nav-icon">?</span><span>View website</span></a>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="admin-nav-link admin-nav-button"><span class="admin-nav-icon">?</span><span>Sign out</span></button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <span class="admin-topbar-kicker">Bhalala Traders</span>
+                    <span class="admin-topbar-title">Operations Console</span>
+                </div>
+                <div class="admin-user-chip">
+                    <span class="admin-user-avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</span>
+                    <span class="d-none d-sm-inline">@User.Identity?.Name</span>
+                </div>
+            </header>
+            <main class="admin-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/language.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
